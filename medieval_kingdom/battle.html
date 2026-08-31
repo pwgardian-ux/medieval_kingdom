@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>میدان نبرد سلطنتی — جنگ دائمی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f172a;--panel:rgba(13,20,36,.88);--gold:#f59e0b;--cyan:#06b6d4;--green:#10b981;
+  --red:#ef4444;--text:#e2e8f0;--muted:#94a3b8;--line:rgba(245,158,11,.18);--line2:rgba(148,163,184,.14)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:'Vazirmatn',Tahoma,sans-serif;font-size:13px}
+button,input{font-family:inherit}
+#scene{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(5,9,18,.5) 100%)}
+#alertEdge{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .6s;
+  box-shadow:inset 0 0 110px 30px rgba(239,68,68,.38)}
+#alertEdge.on{opacity:1;animation:bkAlert 1.6s ease-in-out infinite}
+@keyframes bkAlert{50%{box-shadow:inset 0 0 150px 45px rgba(239,68,68,.55)}}
+#alertBanner{position:fixed;top:50px;left:50%;transform:translateX(-50%);z-index:9;display:none;
+  background:rgba(127,29,29,.92);border:1px solid #ef4444;color:#fecaca;
+  border-radius:11px;padding:6px 18px;font-size:12px;font-weight:800;white-space:nowrap}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none}
+#hud .panel,#hud .btn{pointer-events:auto}
+.hud-top{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 10px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line2);
+  border-radius:11px;padding:4px 11px;font-size:11.5px;font-weight:700;backdrop-filter:blur(8px)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip.gem{border-color:rgba(6,182,212,.4);color:#a5f3fc}
+.chip.spy{border-color:rgba(16,185,129,.35);color:#a7f3d0}
+.chip.rob{border-color:rgba(161,161,170,.4);color:#d4d4d8}
+.chip.day{border-color:rgba(245,158,11,.4);color:#fcd34d}
+.chip.off{opacity:.4}
+.panel{position:absolute;background:var(--panel);border:1px solid var(--line2);border-radius:13px;
+  padding:10px 12px;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.p-title{font-size:12px;font-weight:800;color:var(--gold);margin-bottom:7px;display:flex;justify-content:space-between}
+#panelMarch{top:56px;inset-inline-start:10px;width:244px}
+#panelRep{top:56px;inset-inline-end:10px;width:262px;max-height:52vh;display:flex;flex-direction:column}
+#repList{overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin}
+.mrow{display:flex;align-items:center;gap:6px;font-size:11px;padding:4px 6px;border-radius:7px;
+  background:rgba(15,23,42,.5)}
+.mrow .eta{margin-inline-start:auto;font-size:10px;color:var(--muted)}
+.mrow .rb{font-size:9px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);
+  color:#fca5a5;border-radius:6px;padding:1px 6px;cursor:pointer}
+.rep{font-size:10.5px;padding:5px 7px;border-radius:7px;background:rgba(15,23,42,.5);cursor:pointer;line-height:1.7}
+.rep:hover{background:rgba(245,158,11,.1)}
+.rep .rt{color:var(--muted);font-size:9px}
+.inf{font-size:10.5px;color:var(--muted);border-top:1px dashed var(--line2);margin-top:7px;padding-top:6px;line-height:1.9}
+.hud-bottom{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.btn{border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:11.5px;cursor:pointer}
+.btn:active{transform:scale(.95)}
+.btn-ghost{background:rgba(148,163,184,.1);color:var(--text);border:1px solid var(--line2)}
+.btn-gold{background:linear-gradient(180deg,#f59e0b,#d97706);color:#221302}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(5,9,18,.78);backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.hidden{display:none}
+.modal{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,#233149,#17233b);
+  border:1px solid var(--line);border-radius:16px;padding:16px;scrollbar-width:thin}
+.m-title{font-size:15px;font-weight:900;color:var(--gold);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.m-sub{font-size:11px;color:var(--muted);line-height:1.9;margin-bottom:8px}
+.x-btn{background:rgba(148,163,184,.15);border:none;color:var(--text);width:26px;height:26px;border-radius:8px;cursor:pointer}
+.tabbar{display:flex;gap:6px;margin-bottom:10px}
+.tabbar button{flex:1;padding:8px;border-radius:9px;border:1px solid var(--line2);
+  background:rgba(148,163,184,.08);color:var(--text);font-weight:800;font-size:12px;cursor:pointer}
+.tabbar button.on{background:rgba(245,158,11,.15);border-color:var(--gold);color:var(--gold)}
+.gbtns{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.gbtns button{font-size:10px;font-weight:800;background:rgba(148,163,184,.1);border:1px solid var(--line2);
+  color:var(--text);border-radius:99px;padding:3px 10px;cursor:pointer}
+.gbtns button:hover{background:rgba(245,158,11,.15);border-color:var(--gold);color:var(--gold)}
+.drow{display:grid;grid-template-columns:1fr 44px 1fr 58px 40px;gap:5px;align-items:center;
+  padding:5px 0;border-bottom:1px dashed var(--line2);font-size:11.5px}
+.drow .av{color:var(--muted);font-size:10px;text-align:center}
+.drow input[type=range]{width:100%;accent-color:var(--gold);direction:ltr}
+.drow input[type=number]{width:100%;background:rgba(15,23,42,.7);border:1px solid var(--line2);
+  border-radius:7px;color:var(--text);padding:3px 5px;font-size:11.5px;direction:ltr;text-align:center}
+.drow button{font-size:9.5px;background:rgba(148,163,184,.12);border:1px solid var(--line2);
+  color:var(--text);border-radius:7px;padding:3px 0;cursor:pointer}
+.dsum{font-size:11.5px;margin:9px 0;line-height:2;color:var(--muted)}
+.dsum b{color:var(--gold)}
+.wrow{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:5px 2px;
+  border-bottom:1px dashed var(--line2)}
+.wrow b{color:var(--gold)}
+table.rt{width:100%;font-size:11px;border-collapse:collapse;margin:8px 0}
+table.rt th{color:var(--muted);font-size:10px;padding:4px;text-align:center;border-bottom:1px solid var(--line2)}
+table.rt td{padding:4px;text-align:center;border-bottom:1px dashed var(--line2)}
+.win{color:var(--gold);font-weight:900;text-align:center;font-size:16px;padding:6px 0}
+.lose{color:var(--red);font-weight:900;text-align:center;font-size:16px;padding:6px 0}
+.row{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.row .btn{flex:1}
+.hints{font-size:11px;color:var(--muted);line-height:2.1;background:rgba(15,23,42,.5);
+  border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;margin-top:8px}
+.btoast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:200;
+  background:rgba(13,20,36,.96);border:1px solid var(--line2);border-right:3px solid var(--cyan);
+  border-radius:10px;padding:8px 16px;font-size:12px;font-weight:700;transition:opacity .4s;pointer-events:none}
+.btoast.out{opacity:0}
+#loading{z-index:80;flex-direction:column;gap:10px;color:var(--muted);font-weight:700;font-size:14px;text-align:center;line-height:2.2}
+#mapCanvas{width:100%;display:block;border-radius:12px;border:1px solid var(--line2);cursor:crosshair}
+.maplegend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11px;color:var(--muted);margin-top:8px;justify-content:center}
+@media(max-width:760px){#panelMarch{width:200px;top:104px}#panelRep{width:212px;top:104px;max-height:36vh}}
+/* ═══ گزارش نبرد جدید ═══ */
+.br-wrap{font-size:12px}
+.br-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;margin-bottom:12px;position:relative;overflow:hidden}
+.br-head.win{background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(217,119,6,.08));border:1px solid rgba(245,158,11,.4)}
+.br-head.lose{background:linear-gradient(135deg,rgba(239,68,68,.16),rgba(185,28,28,.08));border:1px solid rgba(239,68,68,.4)}
+.br-head.neutral{background:linear-gradient(135deg,rgba(148,163,184,.12),rgba(71,85,105,.06));border:1px solid rgba(148,163,184,.3)}
+.br-head .br-icon{font-size:28px;flex:none}
+.br-head .br-info{flex:1}
+.br-head .br-title{font-size:14px;font-weight:900;line-height:1.4}
+.br-head .br-sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+.br-head .br-time{font-size:10px;color:var(--muted);text-align:left;white-space:nowrap}
+.br-factions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.br-fac{border-radius:10px;padding:8px 10px;border:1px solid var(--line2);background:rgba(15,23,42,.4)}
+.br-fac .br-fac-name{font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.br-fac .br-fac-role{font-size:9px;color:var(--muted);font-weight:400}
+.br-stat{display:flex;justify-content:space-between;font-size:10.5px;padding:2px 0;color:var(--muted)}
+.br-stat b{color:var(--text);font-weight:700}
+.br-units{margin-bottom:10px}
+.br-units-title{font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.br-unit-row{display:grid;grid-template-columns:24px 1fr 45px 45px 45px;gap:4px;align-items:center;
+  padding:4px 8px;border-radius:7px;background:rgba(15,23,42,.4);margin-bottom:3px;font-size:10.5px}
+.br-unit-row:nth-child(even){background:rgba(15,23,42,.55)}
+.br-unit-row .br-uic{font-size:14px;text-align:center}
+.br-unit-row .br-un{font-weight:700}
+.br-unit-row .br-uv{text-align:center;font-weight:700}
+.br-unit-row .br-uv.dead{color:#fca5a5}
+.br-unit-row .br-uv.wnd{color:#fcd34d}
+.br-unit-row .br-uv.surv{color:#a7f3d0}
+.br-loot{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.br-loot-card{display:flex;align-items:center;gap:4px;background:rgba(245,158,11,.1);
+  border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:#fcd34d}
+.br-loot-card.stolen{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);color:#fca5a5}
+.br-result-badge{display:flex;align-items:center;gap:6px;border-radius:8px;padding:6px 12px;
+  font-size:11px;font-weight:800;margin-bottom:10px}
+.br-result-badge.capture{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.35);color:#a5f3fc}
+.br-result-badge.loot{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);color:#fcd34d}
+.br-result-badge.defend{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);color:#a7f3d0}
+.br-note{font-size:10px;color:var(--muted);text-align:center;padding:4px;border-top:1px dashed var(--line2);margin-top:8px}
+@media(max-width:420px){.br-factions{grid-template-columns:1fr}.br-unit-row{font-size:9.5px}}
+/* ═══ RoK Panel System — Dispatch + Hero Hall ═══ */
+.rk-panel{background:linear-gradient(160deg,#2a1f14,#1a1208);border:2px solid #8a6a2f;border-radius:14px;padding:0;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,220,150,.15)}
+.rk-panel::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 60px,rgba(0,0,0,.08) 60px 62px)}
+.rk-title-bar{display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,#3d2e18,#2a1f0e);border-bottom:2px solid #8a6a2f;padding:10px 14px;position:relative}
+.rk-title-bar .rk-icon{font-size:20px}
+.rk-title-bar .rk-text{font-size:16px;font-weight:900;color:#f5c542;text-shadow:0 1px 3px rgba(0,0,0,.5);letter-spacing:1px}
+.rk-title-bar .rk-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:rgba(0,0,0,.3);border:1px solid #6a5220;color:#ccc;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:14px}
+.rk-body{padding:12px;display:grid;grid-template-columns:100px 1fr 180px;gap:10px;min-height:340px}
+/* Left: Commander list */
+.rk-cmd-list{display:flex;flex-direction:column;gap:6px;max-height:380px;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.rk-cmd-item{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border:1px solid rgba(138,106,47,.3);border-radius:8px;padding:5px 6px;cursor:pointer;transition:.15s;position:relative}
+.rk-cmd-item:hover{border-color:#b8963f;background:rgba(184,150,63,.1)}
+.rk-cmd-item.sel{border-color:#f5c542;background:rgba(245,197,66,.12);box-shadow:0 0 8px rgba(245,197,66,.25)}
+.rk-cmd-item.locked{opacity:.45;filter:grayscale(.6)}
+.rk-cmd-item .c-ic{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1a1208,#2a1f14);border:2px solid #8a6a2f;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.rk-cmd-item.sel .c-ic{border-color:#f5c542;box-shadow:0 0 6px rgba(245,197,66,.4)}
+.rk-cmd-item .c-info{flex:1;min-width:0}
+.rk-cmd-item .c-name{font-size:10px;font-weight:800;color:#e8d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-cmd-item .c-stars{font-size:8px;color:#f5c542;letter-spacing:1px}
+.rk-cmd-item .c-lvl{font-size:9px;color:#8fa3b8;font-weight:700}
+.rk-cmd-item .c-shards{font-size:8px;color:#67e8f9}
+/* Center: Commander display */
+.rk-cmd-display{display:flex;flex-direction:column;align-items:center;gap:8px}
+.rk-cmd-stage{width:100%;height:240px;background:radial-gradient(ellipse at 50% 70%,rgba(138,106,47,.15),transparent 70%),linear-gradient(180deg,#1a1208,#0d0a04);border:1px solid rgba(138,106,47,.3);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.rk-cmd-stage canvas{width:100%!important;height:100%!important}
+.rk-cmd-stage .stage-glow{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:120px;height:35px;border-radius:50%;background:radial-gradient(ellipse,rgba(245,197,66,.3),transparent 70%);pointer-events:none}
+.rk-cmd-stage .stage-base{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:100px;height:8px;background:linear-gradient(180deg,#8a6a2f,#4a3818);border-radius:4px;pointer-events:none}
+.rk-cmd-name{text-align:center}
+.rk-cmd-name .nm{font-size:14px;font-weight:900;color:#f5c542}
+.rk-cmd-name .cls{font-size:10px;color:#8fa3b8}
+.rk-cmd-stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.rk-badge{font-size:9px;font-weight:800;padding:2px 10px;border-radius:99px;border:1px solid}
+.rk-badge.atk{color:#fca5a5;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08)}
+.rk-badge.def{color:#a5f3fc;border-color:rgba(6,182,212,.4);background:rgba(6,182,212,.08)}
+.rk-badge.spd{color:#a7f3d0;border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08)}
+.rk-skills{display:flex;gap:5px;justify-content:center}
+.rk-skill{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#2a1f14,#1a1208);border:1px solid #6a5220;display:flex;align-items:center;justify-content:center;font-size:16px;position:relative}
+.rk-skill.locked{opacity:.35;filter:grayscale(1)}
+.rk-skill .sk-lvl{position:absolute;bottom:-1px;right:-1px;font-size:7px;background:#1a1208;border:1px solid #6a5220;border-radius:4px;padding:0 3px;color:#f5c542;font-weight:800}
+/* Right: Troop selection */
+.rk-troops{display:flex;flex-direction:column;gap:6px}
+.rk-troop-row{background:rgba(0,0,0,.3);border:1px solid rgba(138,106,47,.25);border-radius:10px;padding:6px 8px}
+.rk-troop-row .tr-head{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.rk-troop-row .tr-ic{font-size:18px}
+.rk-troop-row .tr-name{font-size:10px;font-weight:800;color:#e8d5a0;flex:1}
+.rk-troop-row .tr-count{font-size:11px;font-weight:800;color:#67e8f9}
+.rk-troop-row .tr-slider{display:flex;align-items:center;gap:6px}
+.rk-troop-row input[type=range]{flex:1;accent-color:#22c55e;height:4px}
+.rk-troop-row input[type=number]{width:48px;background:rgba(0,0,0,.5);border:1px solid rgba(138,106,47,.3);border-radius:5px;color:#67e8f9;padding:2px 3px;font-size:11px;text-align:center;direction:ltr}
+.rk-troop-row .tr-max{font-size:9px;font-weight:800;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#86efac;border-radius:5px;padding:2px 6px;cursor:pointer}
+/* Bottom bar */
+.rk-footer{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:2px solid #8a6a2f;background:linear-gradient(180deg,#1a1208,#120c04)}
+.rk-footer .info{flex:1;display:flex;gap:12px;align-items:center}
+.rk-footer .info .lbl{font-size:10px;color:#8fa3b8}
+.rk-footer .info .val{font-size:13px;font-weight:800;color:#f5c542}
+.rk-btn-cancel{background:linear-gradient(180deg,#22d3ee,#0891b2);color:#062a33;border:none;border-radius:10px;padding:12px 20px;font-weight:900;font-size:13px;cursor:pointer;min-width:110px;transition:.15s}
+.rk-btn-cancel:hover{filter:brightness(1.1)}
+.rk-btn-march{background:linear-gradient(180deg,#fbbf24,#d97706);color:#1a0e00;border:none;border-radius:10px;padding:12px 22px;font-weight:900;font-size:14px;cursor:pointer;min-width:130px;transition:.15s;box-shadow:0 4px 12px rgba(245,158,11,.3);position:relative}
+.rk-btn-march:hover{filter:brightness(1.1)}
+.rk-btn-march:disabled{opacity:.4;cursor:not-allowed}
+.rk-btn-march .timer{display:block;font-size:10px;font-weight:700;opacity:.8;margin-top:2px}
+/* Hero Hall specific */
+.hh-grid{display:grid;grid-template-columns:120px 1fr 200px;gap:10px;padding:12px;min-height:400px}
+.hh-roster{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;scrollbar-width:thin}
+.hh-card{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border:1px solid rgba(138,106,47,.25);border-radius:10px;padding:6px;cursor:pointer;transition:.15s}
+.hh-card:hover{border-color:#b8963f}
+.hh-card.sel{border-color:#f5c542;background:rgba(245,197,66,.1);box-shadow:0 0 10px rgba(245,197,66,.2)}
+.hh-card .hh-ic{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#1a1208,#2a1f14);border:2px solid #6a5220;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.hh-card.sel .hh-ic{border-color:#f5c542}
+.hh-card.locked .hh-ic{filter:grayscale(1);opacity:.5}
+.hh-card .hh-info{flex:1;min-width:0}
+.hh-card .hh-nm{font-size:11px;font-weight:800;color:#e8d5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh-card .hh-sub{font-size:9px;color:#8fa3b8}
+.hh-card .hh-shard{font-size:9px;color:#67e8f9;font-weight:700}
+.hh-card .hh-summon-tag{font-size:8px;font-weight:800;background:rgba(59,130,246,.2);border:1px solid rgba(59,130,246,.5);color:#93c5fd;border-radius:99px;padding:1px 8px}
+.hh-right{display:flex;flex-direction:column;gap:8px}
+.hh-lvl-bar{background:rgba(0,0,0,.4);border:1px solid rgba(138,106,47,.25);border-radius:10px;padding:8px}
+.hh-lvl-bar .lbl{font-size:10px;color:#8fa3b8;display:flex;justify-content:space-between;margin-bottom:4px}
+.hh-lvl-bar .bar{height:8px;background:rgba(0,0,0,.5);border-radius:4px;overflow:hidden}
+.hh-lvl-bar .bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#86efac);border-radius:4px}
+.hh-frag-bar{background:rgba(0,0,0,.4);border:1px solid rgba(138,106,47,.25);border-radius:10px;padding:8px}
+.hh-frag-bar .lbl{font-size:10px;color:#8fa3b8;display:flex;justify-content:space-between;margin-bottom:4px}
+.hh-frag-bar .bar{height:10px;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden;position:relative}
+.hh-frag-bar .bar i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#fbbf24);border-radius:5px}
+.hh-btn-summon{background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;border:none;border-radius:10px;padding:12px;font-weight:900;font-size:14px;cursor:pointer;transition:.15s}
+.hh-btn-summon:hover{filter:brightness(1.1)}
+.hh-btn-summon:disabled{opacity:.4;cursor:not-allowed}
+.hh-power{background:rgba(0,0,0,.5);border:1px solid rgba(138,106,47,.3);border-radius:10px;padding:8px;text-align:center}
+.hh-power .lbl{font-size:9px;color:#8fa3b8}
+.hh-power .val{font-size:18px;font-weight:900;color:#f5c542}
+.hh-btn-lvl{background:linear-gradient(180deg,#f59e0b,#d97706);color:#1a0e00;border:none;border-radius:8px;padding:8px;font-weight:800;font-size:11px;cursor:pointer}
+.hh-btn-lvl:disabled{opacity:.4}
+@media(max-width:680px){
+  .rk-body{grid-template-columns:80px 1fr;grid-template-rows:auto auto}
+  .rk-troops{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+  .rk-troop-row{flex:1;min-width:140px}
+  .hh-grid{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+  .hh-right{flex-direction:row;flex-wrap:wrap}
+}
+/* ═══ Collapsible Side Panels ═══ */
+.panel{transition:transform .3s ease,opacity .3s ease}
+.panel .p-title{cursor:pointer;user-select:none}
+.panel.collapsed-x{transform:translateX(calc(100% + 15px));opacity:0;pointer-events:none}
+.panel.collapsed-x-l{transform:translateX(calc(-100% - 15px));opacity:0;pointer-events:none}
+.panel-tab{position:absolute;top:10px;width:36px;height:48px;
+  background:rgba(13,20,36,.92);border:1px solid rgba(245,158,11,.35);border-radius:10px;
+  display:none;align-items:center;justify-content:center;font-size:18px;cursor:pointer;
+  color:#f59e0b;z-index:20;pointer-events:auto}
+.panel-tab.show{display:flex}
+.panel-tab:hover{background:rgba(245,158,11,.15)}
+.panel-tab.right{inset-inline-end:8px}
+.panel-tab.left{inset-inline-start:8px}
+/* Small indicator chip on title when content hidden */
+.panel .p-toggle{font-size:10px;color:var(--muted);margin-inline-start:6px;transition:transform .3s}
+.panel.open .p-toggle{transform:rotate(180deg)}
+</style>
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="vignette"></div>
+<div id="alertEdge"></div>
+<div id="alertBanner"></div>
+
+<div class="panel" id="panelMarch">
+  <div class="panel-tab left" id="tabMarch">🚩</div>
+  <div class="p-title" id="titleMarch">🚩 کاروان‌های شما <span id="slots" style="color:var(--muted);font-size:10px"></span><span class="p-toggle">▼</span></div>
+  <div id="bodyMarch">
+    <div id="marchList"></div>
+    <div class="inf" id="infBox"></div>
+  </div>
+</div>
+
+<div class="panel" id="panelRep">
+  <div class="panel-tab right" id="tabRep">📜</div>
+  <div class="p-title" id="titleRep">📜 گزارش‌های شما<span class="p-toggle">▼</span></div>
+  <div id="bodyRep">
+    <div id="repList"></div>
+  </div>
+</div>
+  <div class="hud-bottom">
+    <button class="btn btn-ghost" id="btnHero">⭐ قهرمانان</button>
+    <button class="btn btn-gold" id="btnMap">🗺️ نقشه (M)</button>
+    <button class="btn btn-ghost" id="btnSettings">⚙️ تنظیمات</button>
+    <button class="btn btn-ghost" id="btnFS">⛶ تمام‌صفحه (F)</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="modalOv"><div class="modal" id="modalBox"></div></div>
+<div class="overlay" id="loading">⚔️ در حال بارگذاری میدان نبرد…<br>
+  <small style="font-size:10px;color:#64748b">در حال اتصال به بازی پادشاهی…</small></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="battle-engine.js"></script>
+<script src="battle-scene.js"></script>
+<script src="battle-ui.js"></script>
+<script src="ai/ai1.js"></script>
+<script src="ai/ai2.js"></script>
+<script src="ai/ai3.js"></script>
+<script src="ai/brain.js"></script>
+<script>
+'use strict';
+(function(){
+if(typeof THREE==='undefined'||typeof BattleEngine==='undefined'||
+   typeof BattleScene==='undefined'||typeof BattleUI==='undefined'){
+  document.getElementById('loading').innerHTML='⚠️ فایل‌های battle-engine.js / battle-scene.js / battle-ui.js باید کنار battle.html باشند.';
+  return;
+}
+const E=BattleEngine;
+const fa=E.fa;
+let mode='viewer',W=null,KW=null,gotSync=false;
+const inFrame=window.parent!==window;
+let HOST=null,hostTimer=null,lastMapAt=0,lastPerfStep=0;
+function army(){return mode==='host'?HOST.army:(KW?KW.army:{})}
+function res(){return mode==='host'?HOST.resources:(KW?KW.resources:{})}
+function send(cmd){if(mode!=='viewer')return;try{parent.postMessage(cmd,'*')}catch(e){}}
+
+BattleScene.init(document.getElementById('scene'));
+BattleScene.onPick=info=>BattleUI.handlePick(info);
+BattleScene.onCampSpawn=()=>{if(mode==='host')BattleUI.toast('🏴 کمپ راهزنان جدید پدید آمد')};
+BattleUI.init({world:()=>W,army,res,send,mode:()=>mode});
+
+/* ═══ کیبورد: سه مسیر مستقل ═══ */
+const KEYCLR=['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+function setKey(code,down){if(BattleScene.setKey)BattleScene.setKey(code,down)}
+/* مسیر ۱: کلید مستقیم داخل iframe */
+addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+  if(e.code.indexOf('Arrow')===0)e.preventDefault();
+  setKey(e.code,true);
+  if(e.key==='m'||e.key==='M')BattleUI.openBigMap();
+  if(e.key==='Escape')BattleUI.closeBigMap();
+  if(e.key==='r'||e.key==='R')BattleScene.resetCam();
+  if(e.key==='f'||e.key==='F'){if(BattleScene.toggleFS)BattleScene.toggleFS()}
+});
+addEventListener('keyup',e=>setKey(e.code,false));
+addEventListener('blur',()=>{for(const c of KEYCLR)setKey(c,false)});
+document.getElementById('scene').addEventListener('pointerdown',()=>{try{window.focus()}catch(e){}});
+
+function onWorld(w,kw){
+  W=w;KW=kw||KW;gotSync=true;
+  document.getElementById('loading').classList.add('hidden');
+  BattleScene.syncWorld(W);
+  BattleUI.onSync(W);
+}
+function applyDeltasHost(D){
+  for(const t in D.dead)HOST.army[t]=Math.max(0,(HOST.army[t]||0)-(D.dead[t]|0));
+  for(const t in D.returned)HOST.army[t]=(HOST.army[t]||0)+(D.returned[t]|0);
+  for(const k in D.loot)HOST.resources[k]=(HOST.resources[k]||0)+D.loot[k];
+  for(const k in D.stolen)HOST.resources[k]=Math.max(0,(HOST.resources[k]||0)-(D.stolen[k]|0));
+  HOST.resources.gems+=D.gems|0;
+}
+function startHost(){
+  mode='host';
+  W=E.load()||E.newWorld({medicine:2,scout:3,logistics:2});
+  HOST={army:{swordsman:260,spearman:130,archer:110,cavalry:40,knight:18},
+        resources:{wood:60000,stone:50000,iron:25000,food:60000,gold:70000,gems:5000},
+        levels:{medicine:2,scout:3,logistics:2}};
+  E.syncPlayer(W,HOST.army,HOST.levels);
+  hostTimer=setInterval(()=>{
+    E.syncPlayer(W,HOST.army,HOST.levels);
+    const out=E.tick(W,Date.now(),{getResources:()=>HOST.resources});
+    applyDeltasHost(out.deltas);
+    if(out.changed)E.save(W);
+    BattleScene.syncWorld(W);
+    BattleUI.onSync(W);
+  },500);
+  onWorld(W,null);
+  BattleUI.toast('حالت مستقل: ارتش نمایشی بارگذاری شد');
+}
+if(inFrame){
+  let n=0;const iv=setInterval(()=>{
+    try{parent.postMessage({type:'BATTLE_READY'},'*')}catch(e){}
+    if(++n>12||gotSync)clearInterval(iv);
+  },800);
+  setTimeout(()=>{if(!gotSync)startHost()},5000);
+  /* مسیر ۲: کلیدهای فورواردشده از بازی اصلی */
+  addEventListener('message',e=>{
+    if(e.source!==parent)return;
+    const d=e.data;if(!d||typeof d!=='object')return;
+    if(d.type==='WORLD_SYNC'&&d.world){
+      if(hostTimer){clearInterval(hostTimer);hostTimer=null;mode='viewer'}
+      onWorld(d.world,d.kingdom);
+    }else if(d.type==='TOAST')BattleUI.toast(d.text);
+    else if(d.type==='KEY'&&d.code)setKey(d.code,!!d.down);
+    else if(d.type==='OPEN_MAP'){
+      if(Date.now()-lastMapAt>600){lastMapAt=Date.now();BattleUI.openBigMap()}
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden)try{parent.postMessage({type:'NEED_SYNC'},'*')}catch(e){}
+  });
+}else startHost();
+
+document.getElementById('btnMap').onclick=()=>BattleUI.openBigMap();
+document.getElementById('btnSettings').onclick=()=>{
+document.getElementById('btnHero').onclick=()=>BattleUI.openHeroHall();
+  if(BattleUI.openSettings)BattleUI.openSettings();
+  else if(BattleUI.openHelp)BattleUI.openHelp();
+};
+document.getElementById('btnFS').onclick=()=>{if(BattleScene.toggleFS)BattleScene.toggleFS()};
+
+/* ═══ چیپ روز/شب + FPS ═══ */
+setInterval(()=>{
+  if(!W)return;
+  const dc=document.getElementById('dayChip'),fc=document.getElementById('fpsChip');
+  if(BattleScene.getDayInfo&&dc){
+    const d=BattleScene.getDayInfo();
+    const ic=d.phase==='روز'?'🌞':d.phase==='شب'?'🌙':'🌇';
+    dc.style.display='flex';
+    dc.innerHTML=ic+' '+d.phase;
+  }
+  if(BattleScene.getPerf&&fc){
+    const p=BattleScene.getPerf();
+    fc.style.display='flex';
+    fc.textContent='⚡ '+fa(p.fps)+' FPS';
+    fc.style.color=p.fps<30?'#fca5a5':'';
+    if(p.step>lastPerfStep){
+      BattleUI.toast(p.step===1?'⚡ برای FPS بهتر، رزولوشن گرافیک کاهش یافت':'⚡ سایه‌ها برای FPS بهتر خاموش شد');
+      lastPerfStep=p.step;
+    }
+  }
+},1000);
+/* ═══ Collapsible Panels Logic ═══ */
+(function(){
+  function makeCollapsible(panelId,tabId,titleId,bodyId,direction){
+    const panel=document.getElementById(panelId);
+    const tab=document.getElementById(tabId);
+    const title=document.getElementById(titleId);
+    const body=document.getElementById(bodyId);
+    if(!panel||!tab||!title||!body)return;
+    let hidden=false;
+    /* کلیک روی عنوان = جمع/باز کردن بدنهٔ داخلی */
+    title.onclick=(e)=>{
+      if(e.target.closest('button'))return;
+      body.style.display=body.style.display==='none'?'':'none';
+      panel.classList.toggle('open',body.style.display!=='none');
+    };
+    /* دابل‌کلیک یا دکمهٔ کنار = کل پنل به کنار صفحه برود */
+    function toggleFull(){
+      hidden=!hidden;
+      if(hidden){
+        panel.classList.add(direction==='left'?'collapsed-x-l':'collapsed-x');
+        tab.classList.add('show');
+      }else{
+        panel.classList.remove('collapsed-x-l','collapsed-x');
+        tab.classList.remove('show');
+      }
+    }
+    tab.onclick=()=>{
+      if(hidden)toggleFull();
+    };
+    /* دکمهٔ ✕ کوچک در عنوان برای مخفی‌کردن کامل */
+    const hideBtn=document.createElement('span');
+    hideBtn.textContent='✕';
+    hideBtn.style.cssText='margin-inline-start:8px;color:#94a3b8;cursor:pointer;font-size:12px;padding:2px 6px;border-radius:4px;background:rgba(148,163,184,.1)';
+    hideBtn.title='مخفی‌کردن پنل';
+    hideBtn.onclick=(e)=>{e.stopPropagation();if(!hidden)toggleFull()};
+    title.appendChild(hideBtn);
+    /* حالت پیش‌فرض روی موبایل: پنل گزارش جمع باشد */
+    if(matchMedia('(max-width:760px)').matches&&panelId==='panelRep'){
+      body.style.display='none';
+    }
+  }
+  makeCollapsible('panelMarch','tabMarch','titleMarch','bodyMarch','left');
+  makeCollapsible('panelRep','tabRep','titleRep','bodyRep','right');
+})();
+setInterval(()=>{if(W)BattleUI.refresh()},1000);  /* ═══ Mobile Settings ═══ */
+  (function(){
+    var MKEY='medievalKingdom_mobilePrefs';
+    var prefs={compact:false,hidePanels:false,smallUI:false};
+    try{Object.assign(prefs,JSON.parse(localStorage.getItem(MKEY)||'{}'))}catch(e){}
+    function apply(){
+      document.body.classList.toggle('compact',prefs.compact);
+      document.body.classList.toggle('hide-panels',prefs.hidePanels);
+      document.body.classList.toggle('small-ui',prefs.smallUI);
+      try{localStorage.setItem(MKEY,JSON.stringify(prefs))}catch(e){}
+    }
+    apply();
+    if(typeof BattleUI!=='undefined'&&BattleUI.openSettings){
+      var origOpen=BattleUI.openSettings;
+      BattleUI.openSettings=function(){
+        try{origOpen()}catch(e){}
+        setTimeout(function(){
+          var modal=document.getElementById('modalBox');
+          if(!modal)return;
+          var sec=document.createElement('div');
+          sec.innerHTML='<div class="m-title" style="font-size:13px;margin-top:14px">📱 تنظیمات موبایل</div>'+
+            '<div class="wrow"><span>🔖 پنل‌های فشرده</span>'+
+            '<button class="btn btn-cyan btn-sm" id="mCompact">'+(prefs.compact?'روشن':'خاموش')+'</button></div>'+
+            '<div class="wrow"><span>👁 مخفی‌کردن پنل‌های کناری</span>'+
+            '<button class="btn btn-cyan btn-sm" id="mHide">'+(prefs.hidePanels?'روشن':'خاموش')+'</button></div>'+
+            '<div class="wrow"><span>🔤 ریزتر کردن فونت‌ها</span>'+
+            '<button class="btn btn-cyan btn-sm" id="mSmall">'+(prefs.smallUI?'روشن':'خاموش')+'</button></div>'+
+            '<div style="font-size:10px;color:#94a3b8;padding:6px;line-height:1.8">'+
+            '💡 کلیک روی عنوان پنل = جمع‌شدن · ✕ = مخفی‌کردن کامل</div>';
+          modal.appendChild(sec);
+          function bind(id,key){
+            var b=document.getElementById(id);
+            if(b)b.onclick=function(){prefs[key]=!prefs[key];apply();BattleUI.openSettings()};
+          }
+          bind('mCompact','compact');
+          bind('mHide','hidePanels');
+          bind('mSmall','smallUI');
+        },50);
+      };
+    }
+  })();
+})();
+</script>
+</body>
+</html>
